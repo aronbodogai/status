@@ -1,5 +1,5 @@
 {
-  "lastCheck": "2026-11-30T00:15:11.772Z",
+  "lastCheck": "2026-12-01T11:51:49.407Z",
   "components": {
     "aroncreates-site": {
       "status": "up",
@@ -37,8 +37,8 @@
       "firstCheck": "2026-11-02T22:05:24.937Z"
     },
     "inventory-accounts": {
-      "status": "up",
-      "since": "2026-11-02T22:05:24.937Z",
+      "status": "down",
+      "since": "2026-12-01T11:51:49.407Z",
       "firstCheck": "2026-11-02T22:05:24.937Z"
     },
     "inventory-mcp": {
@@ -62,6 +62,13 @@
       "firstCheck": "2026-11-28T14:19:34.175Z"
     }
   },
-  "outages": [],
+  "outages": [
+    {
+      "component": "inventory-accounts",
+      "start": "2026-12-01T11:51:49.407Z",
+      "end": null,
+      "detail": "ENOTFOUND"
+    }
+  ],
   "missedDays": []
 }
