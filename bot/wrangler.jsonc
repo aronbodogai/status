@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "upstream-bot",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-10-28",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Secrets: SLACK_SIGNING_SECRET, SLACK_BOT_TOKEN, SLACK_CHANNEL_ID, CLAUDE_FIRE_URL, CLAUDE_FIRE_TOKEN.
+  // Slack wants an answer within 3 seconds, so events go through a queue. It also retries when Claude's task is
+  // at its hourly limit.
+  "queues": {
+    "producers": [{ "binding": "MESSAGES", "queue": "upstream-messages" }],
+    "consumers": [{ "queue": "upstream-messages", "max_batch_size": 1, "max_retries": 3 }]
+  }
+}

@@ -8,12 +8,13 @@ It's a static site: nothing runs when someone opens it.
 
 | Piece | Where | What it does |
 |---|---|---|
-| Components | `site.config.mjs` | The products and their parts, and the URL each part is checked at |
+| Components | `site.config.mjs` | The products and their parts, the URL each part is checked at, and the upstream providers they rely on |
 | Hourly check | `.github/workflows/check.yml`, `scripts/check.mjs` | Requests every check URL once an hour from GitHub Actions and commits what changed to `data/monitor.json` |
 | Check results | `data/monitor.json` | Up or down per component, every outage found, and days the check didn't run. Only the hourly job writes it |
 | Incidents | `incidents/*.md` | Written by hand, one Markdown file each |
 | Build | `scripts/build.mjs`, `src/` | Turns the three above into HTML and RSS in `dist/`. No dependencies |
 | Hosting | `wrangler.jsonc` | Cloudflare serves `dist/` as static assets on status.aroncreates.com |
+| Upstream bot | `bot/` | A separate Worker that assesses provider incidents and news in Slack. See [its README](bot/README.md) |
 
 Every push to `main` makes Cloudflare Workers Builds rebuild and deploy the page. That's either an incident you push, or the hourly job's commit when something goes down or comes back. The job also commits once a day, so the page knows the checks are still running, and so GitHub doesn't switch the schedule off: it does that after 60 days without activity in a public repository. If the checks stop saving for 36 hours, the page says it may be out of date.
 
