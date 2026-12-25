@@ -1,4 +1,4 @@
-/** Starts a run of the cloud task in claude-task.md through its API trigger. */
+/** Starts a run of the cloud task in agent/task.md through its API trigger. */
 export async function startRun(fetch, env, text) {
   if (!env.CLAUDE_FIRE_URL || !env.CLAUDE_FIRE_TOKEN) throw new Error('CLAUDE_FIRE_URL or CLAUDE_FIRE_TOKEN is not set');
   const response = await fetch(env.CLAUDE_FIRE_URL, {

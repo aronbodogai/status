@@ -9,7 +9,7 @@ function componentsOf(config) {
   );
 }
 
-/** What a run is started with. claude-task.md explains it to Claude. */
+/** What a run is started with. agent/task.md explains it to Claude. */
 export function runText(config, key, post) {
   const inventory = {
     components: componentsOf(config),

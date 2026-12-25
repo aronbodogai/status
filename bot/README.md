@@ -41,7 +41,7 @@ To save runs, only the first post about an incident is assessed. Later ones are 
 
 Run these in `bot/`, after `npm install`.
 
-1. Create the queue and deploy. If the `workers.dev` address it prints isn't the one in `slack-manifest.json` and `claude-task.md`, change it there.
+1. Create the queue and deploy. If the `workers.dev` address it prints isn't the one in `slack-manifest.json` and `../agent/task.md`, change it there.
 
    ```sh
    npx wrangler queues create upstream-messages
@@ -50,12 +50,9 @@ Run these in `bot/`, after `npm install`.
 
 2. At [api.slack.com/apps](https://api.slack.com/apps), choose Create New App → From a manifest, pick your personal workspace and paste `slack-manifest.json`. Install the app to the workspace.
 3. Create a channel, such as `#upstream`, and add the bot with `/invite @upstream-watch`.
-4. At [claude.ai/code/routines](https://claude.ai/code/routines), create a cloud task:
-   - Prompt: the text of `claude-task.md`. Trigger: **API** only.
-   - Repository: none, or this one if it asks. The task doesn't use it.
-   - Cloud environment: a new one with **Limited** network access and no environment variables. Under Allowed domains, put `upstream-bot.monkeyman-d84.workers.dev`. To let runs read the linked pages, add `www.cloudflarestatus.com`, `blog.cloudflare.com`, `status.supabase.com`, `supabase.com`, `resend-status.com`, `resend.com`, `www.githubstatus.com` and `github.blog`.
-   - **Connectors: remove all of them.** Posts are written by strangers, and must not reach a run that can use your mail or files.
-   - Copy the fire URL and the token, which is shown once.
+4. The bot shares the **Cloud ops agent** cloud task with the hourly check. Set the task up as the main README describes, with `../agent/task.md` as its prompt, then copy its fire URL and token. The token is shown once.
+   - To let runs read the pages that posts link to, also allow these domains in the task's cloud environment: `blog.cloudflare.com`, `supabase.com`, `resend-status.com`, `resend.com` and `github.blog`.
+   - **Connectors: only the ones the main README names.** Posts are written by strangers, and must not reach a run that can use your mail or files.
 5. Add the secrets. The Signing Secret is under Basic Information and the bot token (`xoxb-…`) under OAuth & Permissions in the Slack app. The channel ID is at the bottom of the channel's details.
 
    ```sh
@@ -74,9 +71,9 @@ Run these in `bot/`, after `npm install`.
    npm run feeds -- https://upstream-bot.monkeyman-d84.workers.dev
    ```
 
-If nothing happens, run `npx wrangler tail` and post again. Every message the bot skips is logged with the reason. No log at all means that Slack isn't sending: check that the bot is in the channel. A noisy feed can go with `/feed list` and `/feed remove`. To stop the bot, delete the task's token.
+If nothing happens, run `npx wrangler tail` and post again. Every message the bot skips is logged with the reason. No log at all means that Slack isn't sending: check that the bot is in the channel. A noisy feed can go with `/feed list` and `/feed remove`. To stop only the bot, remove it from the channel. Deleting the task's token also stops the outage alerts.
 
-`claude-task.md` is the prompt for a task that only does this job. The live task has since been extended to handle app outages too, so don't paste this file over its prompt: that would remove the outage part. Whatever the prompt, runs are recognised by the `Answer key:` line that starts the bot's payload.
+The rules for assessing a post are Job A in `../agent/task.md`. The task picks that job because the bot's message starts with `Answer key:`, so keep that as its first line.
 
 ## Develop
 
