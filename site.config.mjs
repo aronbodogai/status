@@ -173,13 +173,84 @@ export default {
       ],
     },
   ],
-  /** Services the apps rely on, linked at the bottom of the page. They aren't checked from here. */
+  /**
+   * The inventory of services the apps rely on. The page links them, and the Slack bot in bot/ uses the rest to
+   * follow their feeds and to work out what an incident affects. Update it when an app starts or stops using one.
+   *
+   * - `usedBy`: component ids from `groups`. Empty when only the status page itself depends on it.
+   * - `statusApi`: a Statuspage-style incidents.json. The bot turns it into a feed Slack can follow.
+   * - `ignoreComponents`: skip incidents where every affected component matches.
+   * - `feeds`: RSS feeds Slack follows directly.
+   */
   upstream: [
-    { name: 'Cloudflare', url: 'https://www.cloudflarestatus.com', note: 'Hosts every site and app here' },
-    { name: 'Supabase', url: 'https://status.supabase.com', note: 'Accounts and sync' },
-    { name: 'TMDB', url: 'https://status.themoviedb.org', note: 'Show and movie data in Episodic' },
-    { name: 'TVmaze', url: 'https://status.tvmaze.com', note: 'Episode air times in Episodic' },
-    { name: 'Resend', url: 'https://resend-status.com', note: 'Sign-in emails' },
-    { name: 'GitHub', url: 'https://www.githubstatus.com', note: 'Runs the hourly checks for this page' },
+    {
+      id: 'cloudflare',
+      name: 'Cloudflare',
+      url: 'https://www.cloudflarestatus.com',
+      note: 'Hosts every site and app here',
+      usedBy: [
+        'aroncreates-site',
+        'episodic-site',
+        'episodic-web',
+        'episodic-push',
+        'episodic-calendar',
+        'inventory-app',
+        'inventory-mcp',
+        'stocks-site',
+        'stocks-game',
+        'stocks-mcp',
+        'timebudget-site',
+        'ruckus-site',
+        'analyzeforever-site',
+      ],
+      statusApi: 'https://www.cloudflarestatus.com/api/v2/incidents.json',
+      // Single data centers, except Budapest, Vienna and Frankfurt (where the Supabase projects are).
+      ignoreComponents: / - \((?!BUD|VIE|FRA)[A-Z]{3}\)$/,
+      feeds: ['https://blog.cloudflare.com/rss/'],
+    },
+    {
+      id: 'supabase',
+      name: 'Supabase',
+      url: 'https://status.supabase.com',
+      note: 'Accounts and sync',
+      usedBy: ['episodic-accounts', 'episodic-push', 'episodic-calendar', 'inventory-accounts', 'inventory-mcp'],
+      statusApi: 'https://status.supabase.com/api/v2/incidents.json',
+      feeds: ['https://supabase.com/changelog-rss.xml'],
+    },
+    {
+      id: 'tmdb',
+      name: 'TMDB',
+      url: 'https://status.themoviedb.org',
+      note: 'Show and movie data in Episodic',
+      usedBy: ['episodic-web'],
+      feeds: ['https://status.themoviedb.org/rss'],
+    },
+    {
+      id: 'tvmaze',
+      name: 'TVmaze',
+      url: 'https://status.tvmaze.com',
+      note: 'Episode air times in Episodic',
+      usedBy: ['episodic-web'],
+      // Its status page has no feed.
+      feeds: [],
+    },
+    {
+      id: 'resend',
+      name: 'Resend',
+      url: 'https://resend-status.com',
+      note: 'Sign-in emails',
+      usedBy: ['episodic-accounts', 'inventory-accounts'],
+      statusApi: 'https://resend-status.com/api/v2/incidents.json',
+      feeds: ['https://resend.com/changelog/rss.xml'],
+    },
+    {
+      id: 'github',
+      name: 'GitHub',
+      url: 'https://www.githubstatus.com',
+      note: 'Runs the hourly checks for this page',
+      usedBy: [],
+      statusApi: 'https://www.githubstatus.com/api/v2/incidents.json',
+      feeds: ['https://github.blog/changelog/feed/'],
+    },
   ],
 };
