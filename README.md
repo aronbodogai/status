@@ -12,6 +12,7 @@ It's a static site: nothing runs when someone opens it.
 | Hourly check | `.github/workflows/check.yml`, `scripts/check.mjs` | Requests every check URL once an hour from GitHub Actions and commits what changed to `data/monitor.json` |
 | Check results | `data/monitor.json` | Up or down per component, every outage found, and days the check didn't run. Only the hourly job writes it |
 | Incidents | `incidents/*.md` | Written by hand, one Markdown file each |
+| Cloud ops agent | `agent/task.md`, `src/alert.mjs` | A Claude agent in the cloud that the check starts when something goes down. See [Cloud ops agent](#cloud-ops-agent) |
 | Build | `scripts/build.mjs`, `src/` | Turns the three above into HTML and RSS in `dist/`. No dependencies |
 | Hosting | `wrangler.jsonc` | Cloudflare serves `dist/` as static assets on status.aroncreates.com |
 | Upstream bot | `bot/` | A separate Worker that assesses provider incidents and news in Slack. See [its README](bot/README.md) |
@@ -76,6 +77,48 @@ Give each of those Workers a `GET /health` (for Inventory, `/api/health`, which 
 - sends `cache-control: no-store`, needs no auth, writes nothing, and answers well within 10 seconds
 
 Then change `check.url` to it and add `expect: 200` in `site.config.mjs`. The static sites (aroncreates.com, the Episodic website and web app, the Inventory app, and the Time Budget, Ruckus and AnalyzeForever pages) don't need one: getting the page with a 200 is the check.
+
+## Cloud ops agent
+
+One Claude Code cloud task, **Cloud ops agent**, with two jobs. Both start it over its API trigger, and the first line of the message says which job it is:
+
+| First line | Sent by | Job |
+|---|---|---|
+| `Down at …` | The hourly check | Find out why something is down, and propose a fix or say what you need to do |
+| `Answer key: …` | The upstream bot | Judge whether a provider's post matters to these apps, and send the verdict back to the bot |
+
+The check sends its message when something is newly down, and again on the first run of each day while anything still is, so an outage can't go unnoticed for long. A recovery starts nothing.
+
+For an outage, the agent finds the cause, then its report arrives as a notification from the Claude app:
+
+- For a paused Supabase project, it sends you the link to resume it. Its Supabase tools are read-only.
+- It opens a draft pull request for a fix in code. You merge it.
+- For anything else, it tells you what to do.
+
+The rules are in `agent/task.md`. That file is the master copy for both jobs: after changing it, paste it into the task's prompt again. A component from a new repository needs a row in its table, and the repository added to the task.
+
+The status page is on Cloudflare, but the check and this alert run on GitHub and the agent at Anthropic, so a Cloudflare outage doesn't silence them.
+
+### Set it up
+
+The task has one API token, which the check and the upstream bot share. It's shown once, when you generate it under the task's API trigger at https://claude.ai/code/routines. Generating a new one switches the old one off, so then update both places:
+
+```sh
+gh secret set CLOUD_OPS_FIRE_TOKEN --repo aronbodogai/status   # asks for the token
+```
+
+For the bot, it's the Worker secret `CLAUDE_FIRE_TOKEN` of `upstream-bot`.
+
+The task needs the repositories named in its prompt, the Supabase connector and no other, and a cloud environment with **Limited** network access, package managers on, and these allowed domains: `upstream-bot.monkeyman-d84.workers.dev`, `aroncreates.com`, `*.aroncreates.com`, `*.supabase.co`, `status.supabase.com`, `www.cloudflarestatus.com` and `www.githubstatus.com`. Without them it can't see whether a service answers.
+
+### What holds it back
+
+Provider posts are written by strangers, and the same task can read Supabase projects and push branches. These limits apply:
+
+- The task blocks every Supabase tool that changes something, such as `execute_sql`, `apply_migration`, `pause_project` and `restore_project`, through `disallowed_tools` in its configuration. That list was set over the API, so ask Claude to check it after editing the task.
+- Only the prompt keeps the provider news job away from the repositories and Supabase, and the outage job from merging or pushing to `main`. Branch protection on `main` is the real lock for the second.
+
+Without the secret, or if the call fails, the Check services run turns red when something is down. To stop the agent, pause the task or delete its token. That stops both jobs.
 
 ## How uptime is calculated
 
