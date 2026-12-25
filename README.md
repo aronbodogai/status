@@ -1,6 +1,6 @@
 # Status
 
-The status page for aroncreates.com, Episodic, Inventory and Mystery Stock Market, at [status.aroncreates.com](https://status.aroncreates.com). It shows the current status, 90 days of uptime per component, the history of incidents and outages, and RSS feeds to subscribe to.
+The status page for aroncreates.com, Episodic, Inventory, Mystery Stock Market, Time Budget, Ruckus and AnalyzeForever, at [status.aroncreates.com](https://status.aroncreates.com). It shows the current status, 90 days of uptime per component, the history of incidents and outages, and RSS feeds to subscribe to.
 
 It's a static site: nothing runs when someone opens it.
 
@@ -74,7 +74,7 @@ Give each of those Workers a `GET /health` (for Inventory, `/api/health`, which 
 - answers `200` when the Worker can reach what it depends on (D1 and Supabase for push, Supabase for the calendar and Inventory), and `503` when it can't
 - sends `cache-control: no-store`, needs no auth, writes nothing, and answers well within 10 seconds
 
-Then change `check.url` to it and add `expect: 200` in `site.config.mjs`. The static sites (aroncreates.com, the Episodic website and web app, and the Inventory app) don't need one: getting the page with a 200 is the check.
+Then change `check.url` to it and add `expect: 200` in `site.config.mjs`. The static sites (aroncreates.com, the Episodic website and web app, the Inventory app, and the Time Budget, Ruckus and AnalyzeForever pages) don't need one: getting the page with a 200 is the check.
 
 ## How uptime is calculated
 
@@ -91,7 +91,7 @@ If the check marks something down that wasn't, wait until it's back up, then del
 ## Feeds
 
 - Everything: `https://status.aroncreates.com/feed.xml`
-- One product: `https://status.aroncreates.com/feed/aroncreates.xml`, `…/feed/episodic.xml`, `…/feed/inventory.xml`, `…/feed/stocks.xml`
+- One product: `https://status.aroncreates.com/feed/aroncreates.xml`, `…/feed/episodic.xml`, `…/feed/inventory.xml`, `…/feed/stocks.xml`, `…/feed/timebudget.xml`, `…/feed/ruckus.xml`, `…/feed/analyzeforever.xml`
 
 The page links them for feed autodiscovery, so pasting `status.aroncreates.com` into a reader finds them.
 
