@@ -28,6 +28,7 @@ jobs:
         run: node scripts/check.mjs
         env:
           COMMIT_MESSAGE_FILE: ${{ runner.temp }}/commit-message
+          ALERT_FILE: ${{ runner.temp }}/alert
 
       # Only changes are saved, plus a check-in once a day. Each push makes Workers Builds redeploy the page,
       # and the daily commit also stops GitHub from switching this schedule off after 60 quiet days.
@@ -50,3 +51,30 @@ jobs:
           exit 1
         env:
           COMMIT_MESSAGE_FILE: ${{ runner.temp }}/commit-message
+
+      # Starts the cloud ops agent (agent/task.md) when something went down, and daily while it stays down.
+      # Only after the commit: if that failed, the next run finds the same outage and alerts then.
+      # No retries, since every accepted call starts another agent. A failed call turns this run red, and
+      # GitHub emails about it.
+      - name: Alert the cloud ops agent
+        run: |
+          if [ ! -f "$ALERT_FILE" ]; then
+            echo "Nothing to alert about."
+            exit 0
+          fi
+          cat "$ALERT_FILE"
+          if [ -z "$FIRE_TOKEN" ]; then
+            echo "::error::Something is down, but the secret CLOUD_OPS_FIRE_TOKEN isn't set."
+            exit 1
+          fi
+          jq -Rs '{text: .}' "$ALERT_FILE" | curl --silent --show-error --fail-with-body --max-time 60 \
+            --header "Authorization: Bearer $FIRE_TOKEN" \
+            --header "anthropic-version: 2023-06-01" \
+            --header "Content-Type: application/json" \
+            --data @- --output /dev/null "$FIRE_URL"
+          echo "Started the cloud ops agent."
+        env:
+          ALERT_FILE: ${{ runner.temp }}/alert
+          # Not a secret: it does nothing without the token.
+          FIRE_URL: https://api.anthropic.com/v1/claude_code/routines/trig_01QsxqNR51X56QQgEFFHpNuH/fire
+          FIRE_TOKEN: ${{ secrets.CLOUD_OPS_FIRE_TOKEN }}
