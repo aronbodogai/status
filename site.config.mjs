@@ -199,6 +199,9 @@ export default {
         'stocks-site',
         'stocks-game',
         'stocks-mcp',
+        'timebudget-site',
+        'ruckus-site',
+        'analyzeforever-site',
       ],
       statusApi: 'https://www.cloudflarestatus.com/api/v2/incidents.json',
       // Single data centers, except Budapest, Vienna and Frankfurt (where the Supabase projects are).
