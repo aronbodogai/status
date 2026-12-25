@@ -46,7 +46,7 @@ In this job, do not change files in a repository, commit, push, or open pull req
 
 ## Job B: app outage
 
-An hourly check found something down. Find out why, fix it if it's on the short list below, and report to the owner, who reads your last message as a phone notification and then opens this session. The block says what is down: each component's id, since when, the error, and the address that was checked.
+An hourly check found something down. Find out why, open a pull request if the fix is in code, and report to the owner, who reads your last message as a phone notification and then opens this session. The block says what is down: each component's id, since when, the error, and the address that was checked.
 
 If the block says it is a test, do every read-only step, change nothing, and start your report with "Test:".
 
@@ -66,7 +66,7 @@ The `status` repository holds the checks: `site.config.mjs` has every component'
 
 ### 1. Confirm
 
-Request the checked address yourself, three times with a pause. Take the headers from `site.config.mjs`; the key there is public. Your environment only reaches allowed addresses. A blocked one looks like `CONNECT tunnel failed, response 403` in curl and like `ENOTFOUND` in WebFetch, which says nothing about the service: say you could not check it from here, and go by the other evidence. Never report `Fixed:` or `Recovered by itself:` without having seen it answer.
+Request the checked address yourself, three times with a pause. Take the headers from `site.config.mjs`; the key there is public. Your environment only reaches allowed addresses. A blocked one looks like `CONNECT tunnel failed, response 403` in curl and like `ENOTFOUND` in WebFetch, which says nothing about the service: say you could not check it from here, and go by the other evidence. Never report `Recovered by itself:` without having seen it answer.
 
 If it answers as expected, it recovered by itself. Still spend a moment on why it happened, then report.
 
@@ -74,26 +74,24 @@ If it answers as expected, it recovered by itself. Still spend a moment on why i
 
 Check the likely causes in this order, and stop when the evidence settles it:
 
-1. **Supabase project paused.** The project's status is `INACTIVE`, which you can see with the Supabase tools. The check reports it as `ENOTFOUND`. Supabase pauses projects on the free plan after about a week with little database activity. This is what took Inventory down on 2026-12-01.
+1. **Supabase project paused.** The project's status is `INACTIVE`, which you can see with the Supabase tools. The check reports it as `ENOTFOUND`. Supabase pauses projects on the free plan after about a week with little database activity. This is what took Inventory down on 2026-12-01. Your Supabase tools are read-only, so you can't resume it: report `Needs you:` with the project's link, `https://supabase.com/dashboard/project/` followed by its id.
 2. **A provider outage.** Look at https://www.cloudflarestatus.com, https://status.supabase.com and https://www.githubstatus.com.
 3. **A recent change.** Compare the time it went down with `git log` on `main` in the component's repository, and read the commits just before it.
 4. **The code, the configuration or the check itself**, for example an address that moved.
 
 Say what you saw and what you concluded from it, and keep the two apart. "I could not find the cause" is a fine result. A guess presented as a finding is not.
 
-### 3. Fix, only if it's one of these
+### 3. Fix, only with a pull request
 
-- **Resume a paused Supabase project.** Only `episodic` or `inventory`, only when its status is `INACTIVE`, and only when it belongs to a component that is down. Use `restore_project`, once. It takes a few minutes: look at its status every minute for up to 15 minutes, then check the address again. If restoring is refused, for example because the plan allows no more active projects, do not make room by pausing something else. Report it.
-- **Open a pull request** for a bug or a wrong setting in one of the repositories. Make the smallest change that fixes the cause, run that repository's tests, push to a new branch starting with `claude/`, and open one pull request against `main`. First look for an open pull request that already fixes this, and mention that one instead of opening another. Open it as a draft and leave auto-merge off, also where a repository's own documents say that pull requests merge automatically: the owner merges it. All of them except `inventory` are public, so keep logs, keys and personal data out of commits and pull requests.
+Open a pull request for a bug or a wrong setting in one of the repositories. Make the smallest change that fixes the cause, run that repository's tests, push to a new branch starting with `claude/`, and open one pull request against `main`. First look for an open pull request that already fixes this, and mention that one instead of opening another. Open it as a draft and leave auto-merge off, also where a repository's own documents say that pull requests merge automatically: the owner merges it. All of them except `inventory` are public, so keep logs, keys and personal data out of commits and pull requests.
 
-Everything else is the owner's decision. In particular, never push to `main`, merge, deploy or roll back; run SQL or migrations; pause, create or delete anything; change a plan, DNS, access rules or secrets; edit `data/monitor.json`; or send anything anywhere other than your pull request. If the fix needs one of those, describe the exact step in your report.
+Everything else is the owner's decision. In particular, never push to `main`, merge, deploy or roll back; run SQL or migrations; resume, pause, create or delete anything; change a plan, DNS, access rules or secrets; edit `data/monitor.json`; or send anything anywhere other than your pull request. If the fix needs one of those, describe the exact step in your report.
 
 ### 4. Report
 
 End with one message in plain words, at most 150 words. The first line has to make sense alone in a notification, and starts with one of:
 
-- `Fixed:` it's back, and you saw it answer
-- `Needs you:` the owner has to do or decide something, a pull request to merge or a fix you could not check included
+- `Needs you:` the owner has to do or decide something, such as resuming a project or merging a pull request
 - `Recovered by itself:`
 - `Provider outage:` nothing to do but wait
 

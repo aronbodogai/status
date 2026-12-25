@@ -83,14 +83,14 @@ One Claude Code cloud task, **Cloud ops agent**, with two jobs. Both start it ov
 
 | First line | Sent by | Job |
 |---|---|---|
-| `Down at …` | The hourly check | Find out why something is down, and fix it or say what you need to do |
+| `Down at …` | The hourly check | Find out why something is down, and propose a fix or say what you need to do |
 | `Answer key: …` | The upstream bot | Judge whether a provider's post matters to these apps, and send the verdict back to the bot |
 
 The check sends its message when something is newly down, and again on the first run of each day while anything still is, so an outage can't go unnoticed for long. A recovery starts nothing.
 
 For an outage, the agent finds the cause, then its report arrives as a notification from the Claude app:
 
-- It resumes a paused Supabase project by itself.
+- For a paused Supabase project, it sends you the link to resume it. Its Supabase tools are read-only.
 - It opens a draft pull request for a fix in code. You merge it.
 - For anything else, it tells you what to do.
 
@@ -112,9 +112,9 @@ The task needs the repositories named in its prompt, the Supabase connector and 
 
 ### What holds it back
 
-Provider posts are written by strangers, and the same task can resume projects and push branches. These limits apply:
+Provider posts are written by strangers, and the same task can read Supabase projects and push branches. These limits apply:
 
-- The task blocks the Supabase tools that change data, such as `execute_sql`, `apply_migration` and `pause_project`, through `disallowed_tools` in its configuration. That list was set over the API, so ask Claude to check it after editing the task.
+- The task blocks every Supabase tool that changes something, such as `execute_sql`, `apply_migration`, `pause_project` and `restore_project`, through `disallowed_tools` in its configuration. That list was set over the API, so ask Claude to check it after editing the task.
 - Only the prompt keeps the provider news job away from the repositories and Supabase, and the outage job from merging or pushing to `main`. Branch protection on `main` is the real lock for the second.
 
 Without the secret, or if the call fails, the Check services run turns red when something is down. To stop the agent, pause the task or delete its token. That stops both jobs.
