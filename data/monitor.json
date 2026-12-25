@@ -1,5 +1,5 @@
 {
-  "lastCheck": "2026-12-25T03:07:00.661Z",
+  "lastCheck": "2026-12-25T10:31:31.897Z",
   "components": {
     "aroncreates-site": {
       "status": "up",
@@ -37,8 +37,8 @@
       "firstCheck": "2026-11-02T22:05:24.937Z"
     },
     "inventory-accounts": {
-      "status": "down",
-      "since": "2026-12-01T11:51:49.407Z",
+      "status": "up",
+      "since": "2026-12-25T10:31:31.897Z",
       "firstCheck": "2026-11-02T22:05:24.937Z"
     },
     "inventory-mcp": {
@@ -60,13 +60,28 @@
       "status": "up",
       "since": "2026-11-28T14:19:34.175Z",
       "firstCheck": "2026-11-28T14:19:34.175Z"
+    },
+    "timebudget-site": {
+      "status": "up",
+      "since": "2026-12-25T10:31:31.897Z",
+      "firstCheck": "2026-12-25T10:31:31.897Z"
+    },
+    "ruckus-site": {
+      "status": "up",
+      "since": "2026-12-25T10:31:31.897Z",
+      "firstCheck": "2026-12-25T10:31:31.897Z"
+    },
+    "analyzeforever-site": {
+      "status": "up",
+      "since": "2026-12-25T10:31:31.897Z",
+      "firstCheck": "2026-12-25T10:31:31.897Z"
     }
   },
   "outages": [
     {
       "component": "inventory-accounts",
       "start": "2026-12-01T11:51:49.407Z",
-      "end": null,
+      "end": "2026-12-25T10:31:31.897Z",
       "detail": "ENOTFOUND"
     }
   ],

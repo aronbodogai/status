@@ -133,6 +133,45 @@ export default {
         },
       ],
     },
+    {
+      id: 'timebudget',
+      name: 'Time Budget',
+      link: 'https://timebudget.aroncreates.com',
+      components: [
+        {
+          id: 'timebudget-site',
+          name: 'Website',
+          description: 'timebudget.aroncreates.com',
+          check: { url: 'https://timebudget.aroncreates.com/', expect: 200 },
+        },
+      ],
+    },
+    {
+      id: 'ruckus',
+      name: 'Ruckus',
+      link: 'https://ruckus.aroncreates.com',
+      components: [
+        {
+          id: 'ruckus-site',
+          name: 'Website',
+          description: 'ruckus.aroncreates.com',
+          check: { url: 'https://ruckus.aroncreates.com/', expect: 200 },
+        },
+      ],
+    },
+    {
+      id: 'analyzeforever',
+      name: 'AnalyzeForever',
+      link: 'https://analyzeforever.aroncreates.com',
+      components: [
+        {
+          id: 'analyzeforever-site',
+          name: 'Website',
+          description: 'analyzeforever.aroncreates.com',
+          check: { url: 'https://analyzeforever.aroncreates.com/', expect: 200 },
+        },
+      ],
+    },
   ],
   /** Services the apps rely on, linked at the bottom of the page. They aren't checked from here. */
   upstream: [
