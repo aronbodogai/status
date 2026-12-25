@@ -18,10 +18,13 @@ test('the real config renders the fixture history into every page', async () => 
   assert.deepEqual([...files.keys()].sort(), [
     '404.html',
     'feed.xml',
+    'feed/analyzeforever.xml',
     'feed/aroncreates.xml',
     'feed/episodic.xml',
     'feed/inventory.xml',
+    'feed/ruckus.xml',
     'feed/stocks.xml',
+    'feed/timebudget.xml',
     'history/index.html',
     'incidents/2026-09-03-slow-emails/index.html',
     'incidents/2026-10-14-inventory-sync/index.html',
